@@ -91,10 +91,12 @@
 
       if (
         icons.includes('icon-lineIcon-lnb-wait') ||
-        label === '대기' ||
-        label === '전체'
+        label === '대기'
       ) {
         return 'pending';
+      }
+      if (label === '전체') {
+        return 'all';
       }
       if (
         icons.includes('icon-lineIcon-lnb-doc-share') ||

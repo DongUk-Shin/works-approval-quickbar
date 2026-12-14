@@ -4,6 +4,31 @@
   const root = (window.WorksShareNav = window.WorksShareNav || {});
 
   const HOST_ID = 'works-share-nav-host';
+  const QUICKBAR_NAV_SESSION_KEY = 'worksQuickbarNavDocId';
+
+  function markQuickbarNavigation(targetDocId) {
+    try {
+      sessionStorage.setItem(QUICKBAR_NAV_SESSION_KEY, String(targetDocId));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function isQuickbarNavigated(docId) {
+    try {
+      return sessionStorage.getItem(QUICKBAR_NAV_SESSION_KEY) === String(docId);
+    } catch {
+      return false;
+    }
+  }
+
+  function clearQuickbarNavigation() {
+    try {
+      sessionStorage.removeItem(QUICKBAR_NAV_SESSION_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }
   let mountToken = 0;
   let activeDocId = null;
   let activeMode = null; // 'detail' | 'disabled' | null
@@ -478,6 +503,7 @@
     if (state.prevId !== null) {
       prevBtn.addEventListener('click', () => {
         console.log(`[WorksShareNav][Navigator] Navigate UP -> ${state.prevId}`);
+        markQuickbarNavigation(state.prevId);
         window.location.replace(root.CONFIG.buildDetailUrl(state.prevId));
       });
     }
@@ -496,6 +522,7 @@
     if (state.nextId !== null) {
       nextBtn.addEventListener('click', () => {
         console.log(`[WorksShareNav][Navigator] Navigate DOWN -> ${state.nextId}`);
+        markQuickbarNavigation(state.nextId);
         window.location.replace(root.CONFIG.buildDetailUrl(state.nextId));
       });
     }
@@ -591,6 +618,7 @@
             return;
           }
           console.log(`[WorksShareNav][Navigator] Navigate from list -> ${doc.id}`);
+          markQuickbarNavigation(doc.id);
           window.location.replace(docUrl);
         });
 
@@ -782,15 +810,6 @@
     const lnbBoardKey = detectBoardKeyFromDom();
     lastDetectedBoardKey = lnbBoardKey;
 
-    if (lnbBoardKey !== 'pending' && lnbBoardKey !== 'share') {
-      console.log(
-        '[WorksShareNav][Navigator] Widget hidden: LNB selected board is not pending/all/share:',
-        lnbBoardKey
-      );
-      removeWidgetElement();
-      return;
-    }
-
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
       const [data, savedWidth] = await Promise.all([
@@ -815,13 +834,15 @@
     }
 
     const docs = pendingData.docs;
-    const isShareView = lnbBoardKey === 'share';
-    const navState = isShareView ? null : root.Core.getNavigationState(docs, docId);
+    const isActivePendingContext =
+      lnbBoardKey === 'pending' || (lnbBoardKey === 'all' && isQuickbarNavigated(docId));
+    const isNonPendingView = !isActivePendingContext;
+    const navState = isNonPendingView ? null : root.Core.getNavigationState(docs, docId);
 
     const renderState = navState
       ? { ...navState, docs, boardKey: 'pending', found: true, allDisabled: false }
       : {
-          currentDocId: isShareView ? null : docId,
+          currentDocId: isNonPendingView ? null : docId,
           currentIndex: -1,
           total: docs.length,
           prevId: null,
@@ -829,7 +850,7 @@
           docs,
           boardKey: 'pending',
           found: false,
-          allDisabled: isShareView,
+          allDisabled: isNonPendingView,
         };
 
     console.log('[WorksShareNav][Navigator] Computed state:', {
@@ -903,6 +924,7 @@
   }
 
   async function mountDisabled() {
+    clearQuickbarNavigation();
     stopLnbWatchers();
     stopTitleSync();
     activeMode = 'disabled';

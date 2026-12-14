@@ -80,7 +80,7 @@ test('detectBoardKeyFromLnbItems: LNB selected 항목에서 대기/전체/공유
     'pending'
   );
   assert.equal(Core.detectBoardKeyFromLnbItems([{ iconClasses: '', labelText: '  대기 ' }]), 'pending');
-  assert.equal(Core.detectBoardKeyFromLnbItems([{ iconClasses: '', labelText: '전체' }]), 'pending');
+  assert.equal(Core.detectBoardKeyFromLnbItems([{ iconClasses: '', labelText: '전체' }]), 'all');
   assert.equal(
     Core.detectBoardKeyFromLnbItems([
       { iconClasses: 'icon icon-lineIcon-lnb-doc-share', labelText: '공유 문서' },
