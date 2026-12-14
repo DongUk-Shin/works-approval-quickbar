@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>웍스 결재 퀵바</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 14px;
+        width: 260px;
+        background: #ffffff;
+        color: #222222;
+        font-family: "Pretendard", "Pretendard Variable", "Pretendard KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #eceff3;
+      }
+
+      .header img {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+      }
+
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #222222;
+      }
+
+      .version {
+        margin-left: auto;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      .info {
+        padding: 12px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .stat-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+
+      .stat-label {
+        color: #64748b;
+      }
+
+      .stat-value {
+        font-weight: 600;
+        color: #222222;
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0 12px;
+        border-top: 1px solid #eceff3;
+        font-size: 12px;
+      }
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 34px;
+        height: 20px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        inset: 0;
+        background: #cbd5e1;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .slider::before {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 2px;
+        top: 2px;
+        background: #ffffff;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        transition: transform 0.15s ease;
+      }
+
+      .switch input:checked + .slider {
+        background: #118dff;
+      }
+
+      .switch input:checked + .slider::before {
+        transform: translateX(14px);
+      }
+
+      .actions {
+        display: flex;
+        gap: 6px;
+        padding-top: 4px;
+      }
+
+      .btn {
+        flex: 1;
+        height: 32px;
+        border: 1px solid #d8dde3;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #222222;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        background: #f5f7fa;
+      }
+
+      .btn:active {
+        background: #ebeff5;
+      }
+
+      .btn.primary {
+        border-color: #118dff;
+        color: #118dff;
+      }
+
+      .btn.primary:hover {
+        background: #eaf4ff;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .status-msg {
+        margin-top: 8px;
+        min-height: 15px;
+        font-size: 11px;
+        color: #64748b;
+        text-align: center;
+      }
+
+      .status-msg.error {
+        color: #dc2626;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img src="icon.png" alt="아이콘" />
+      <span class="title">웍스 결재 퀵바</span>
+      <span class="version" id="version">v1.0.0</span>
+    </div>
+
+    <div class="info">
+      <div class="stat-row">
+        <span class="stat-label">저장된 대기 문서</span>
+        <span class="stat-value" id="docCount">-</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">마지막 동기화</span>
+        <span class="stat-value" id="updatedAt">-</span>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="stat-label">탭 제목 자동 변경</span>
+      <label class="switch">
+        <input type="checkbox" id="autoTitleToggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="syncBtn">수동 동기화</button>
+      <button type="button" class="btn" id="clearBtn">캐시 초기화</button>
+    </div>
+
+    <div class="status-msg" id="statusMsg"></div>
+
+    <script src="src/config.js"></script>
+    <script src="src/core.js"></script>
+    <script src="src/storage.js"></script>
+    <script src="src/api.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
