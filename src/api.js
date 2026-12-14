@@ -3,6 +3,16 @@
 
   const root = (window.WorksShareNav = window.WorksShareNav || {});
   let inflightSync = null;
+  let isUnloading = false;
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('beforeunload', () => {
+      isUnloading = true;
+    });
+    window.addEventListener('pagehide', () => {
+      isUnloading = true;
+    });
+  }
 
   function buildPendingRequestBody(page, size) {
     const now = new Date();
@@ -111,10 +121,14 @@
         await root.Storage.savePendingDocs(docs);
         return docs;
       } catch (err) {
-        if (String(err && err.message).includes('Extension context invalidated')) {
+        if (
+          isUnloading ||
+          (err && err.name === 'AbortError') ||
+          String(err && err.message).includes('Extension context invalidated')
+        ) {
           return null;
         }
-        console.warn(`[WorksShareNav][Api] Sync failed (${reason}):`, err);
+        console.debug(`[WorksShareNav][Api] Sync skipped (${reason}):`, err && err.message ? err.message : err);
         return null;
       } finally {
         inflightSync = null;
