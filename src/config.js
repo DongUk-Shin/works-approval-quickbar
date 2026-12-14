@@ -16,13 +16,9 @@
       cacheTtlMs: 60 * 1000, // 60초 이내에는 캐시 우선 사용
     },
 
-    // 대기(pending) / 공유(share) 목록 페이지 판별
-    isPendingListPage(url) {
-      return /^\/v\/approval\/docbox\/pending(?:\/|$)/.test(url.pathname);
-    },
-
-    isShareListPage(url) {
-      return /^\/v\/approval\/docbox\/share(?:\/|$)/.test(url.pathname);
+    // 결재 페이지 (/v/approval 이하 전체) 판별
+    isApprovalPage(url) {
+      return /^\/v\/approval(?:\/|$)/.test(url.pathname);
     },
 
     // 문서 상세 페이지 경로 판별 (/user/view/doc/{docId})

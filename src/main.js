@@ -53,11 +53,10 @@
 
     const url = new URL(currentHref);
 
-    if (root.CONFIG.isPendingListPage(url) || root.CONFIG.isShareListPage(url)) {
-      const pageType = root.CONFIG.isPendingListPage(url) ? 'pending' : 'share';
-      console.log(`[WorksShareNav] Active on [${pageType}] list page -> syncing pending via API:`, url.pathname);
+    if (root.CONFIG.isApprovalPage(url)) {
+      console.log('[WorksShareNav] Active on approval page -> syncing pending via API:', url.pathname);
       root.Navigator.mountDisabled();
-      root.Api.syncPendingIds(`${pageType}-list-page`);
+      root.Api.syncPendingIds('approval-page');
       return;
     }
 
