@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "웍스 결재 퀵바",
   "version": "1.0.0",
-  "description": "NAVER WORKS 결재 대기(pending) 목록의 문서 ID를 수집해 상세 페이지에서 위/아래 문서로 빠르게 이동합니다.",
+  "description": "NAVER WORKS 결재 대기 문서를 빠르게 탐색·이동하는 Chrome 확장프로그램",
   "icons": {
     "16": "icon.png",
     "32": "icon.png",
