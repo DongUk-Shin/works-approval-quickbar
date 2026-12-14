@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "웍스 결재 퀵바",
+  "version": "1.0.0",
+  "description": "NAVER WORKS 결재 대기(pending) 목록의 문서 ID를 수집해 상세 페이지에서 위/아래 문서로 빠르게 이동합니다.",
+  "icons": {
+    "16": "icon.png",
+    "32": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon.png",
+      "32": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://flow.worksmobile.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://flow.worksmobile.com/*"
+      ],
+      "js": [
+        "src/config.js",
+        "src/core.js",
+        "src/storage.js",
+        "src/api.js",
+        "src/navigator.js",
+        "src/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
