@@ -463,7 +463,6 @@
     listBtn.title = '대기 문서 목록 열기';
     listBtn.setAttribute('aria-label', '대기 문서 목록 열기');
     listBtn.setAttribute('aria-expanded', String(dropdownOpen));
-    listBtn.disabled = state.docs.length === 0;
 
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
