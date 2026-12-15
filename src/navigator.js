@@ -317,7 +317,7 @@
         width: 600px;
         min-width: 260px;
         max-width: calc(100vw - 48px);
-        max-height: 420px;
+        max-height: 350px;
         background: #ffffff;
         border: 1px solid #d8dde3;
         border-radius: 10px;
@@ -338,10 +338,28 @@
       }
 
       .dropdown-scroll {
-        max-height: 420px;
+        max-height: 348px;
         overflow-y: auto;
         padding: 4px;
         box-sizing: border-box;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-track {
+        background: transparent;
+        margin: 4px 0;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
       }
 
       .dropdown-resize-handle {
@@ -366,7 +384,8 @@
         align-items: center;
         gap: 4px;
         width: 100%;
-        padding: 7px 6px 7px 4px;
+        height: 34px;
+        padding: 0 6px 0 4px;
         border: none;
         border-radius: 6px;
         background: transparent;
