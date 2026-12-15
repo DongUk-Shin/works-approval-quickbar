@@ -351,22 +351,6 @@
         display: block;
       }
 
-      .nav-dropdown:has(.dropdown-resize-handle:hover),
-      .nav-dropdown.is-resizing-x {
-        border-left-color: #94a3b8;
-      }
-
-      .nav-dropdown:has(.dropdown-resize-handle-bottom:hover),
-      .nav-dropdown.is-resizing-y {
-        border-bottom-color: #94a3b8;
-      }
-
-      .nav-dropdown:has(.dropdown-resize-handle-corner:hover),
-      .nav-dropdown.is-resizing-xy {
-        border-left-color: #94a3b8;
-        border-bottom-color: #94a3b8;
-      }
-
       .dropdown-scroll {
         max-height: 348px;
         overflow-y: auto;
@@ -499,11 +483,6 @@
         background: #2b313c;
         border-color: #465063;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-      }
-
-      .nav-wrapper[data-theme="dark"] .nav-dropdown:has(.dropdown-resize-handle:hover),
-      .nav-wrapper[data-theme="dark"] .nav-dropdown.is-resizing {
-        border-left-color: #707d92;
       }
 
       .nav-wrapper[data-theme="dark"] .dropdown-scroll::-webkit-scrollbar-thumb {
