@@ -144,45 +144,59 @@
         transform: translateX(14px);
       }
 
-      .actions {
-        display: flex;
+      .stat-value-group {
+        display: inline-flex;
+        align-items: center;
         gap: 6px;
-        padding-top: 4px;
       }
 
-      .btn {
-        flex: 1;
-        height: 32px;
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        padding: 0;
         border: 1px solid #d8dde3;
-        border-radius: 7px;
+        border-radius: 5px;
         background: #ffffff;
-        color: #222222;
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 500;
+        color: #64748b;
         cursor: pointer;
+        transition: background-color 0.12s ease, color 0.12s ease;
       }
 
-      .btn:hover {
+      .icon-btn:hover:not(:disabled) {
         background: #f5f7fa;
-      }
-
-      .btn:active {
-        background: #ebeff5;
-      }
-
-      .btn.primary {
-        border-color: #118dff;
         color: #118dff;
+        border-color: #118dff;
       }
 
-      .btn.primary:hover {
-        background: #eaf4ff;
-      }
-
-      .btn:disabled {
-        opacity: 0.5;
+      .icon-btn:disabled {
+        opacity: 0.6;
         cursor: not-allowed;
+      }
+
+      .icon-btn svg {
+        width: 12px;
+        height: 12px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+
+      .icon-btn.is-syncing svg {
+        animation: spin 0.7s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
       }
 
       .footer {
@@ -236,27 +250,20 @@
       }
 
       body[data-theme="dark"] .select-input,
-      body[data-theme="dark"] .btn {
+      body[data-theme="dark"] .icon-btn {
         background: #353d4b;
         border-color: #4b5568;
         color: #f1f5f9;
       }
 
-      body[data-theme="dark"] .btn:hover {
+      body[data-theme="dark"] .icon-btn {
+        color: #b0bac9;
+      }
+
+      body[data-theme="dark"] .icon-btn:hover:not(:disabled) {
         background: #3f4859;
-      }
-
-      body[data-theme="dark"] .btn:active {
-        background: #495468;
-      }
-
-      body[data-theme="dark"] .btn.primary {
-        border-color: #5cc8ff;
         color: #5cc8ff;
-      }
-
-      body[data-theme="dark"] .btn.primary:hover {
-        background: rgba(92, 200, 255, 0.14);
+        border-color: #5cc8ff;
       }
 
       body[data-theme="dark"] .github-link:hover {
@@ -273,7 +280,15 @@
 
     <div class="info">
       <div class="stat-row">
-        <span class="stat-label">저장된 대기 문서</span>
+        <span class="stat-value-group">
+          <span class="stat-label">저장된 대기 문서</span>
+          <button type="button" class="icon-btn" id="syncBtn" title="수동 동기화" aria-label="수동 동기화">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.65" />
+              <polyline points="13.5 2.5 13.5 5.5 10.5 5.5" />
+            </svg>
+          </button>
+        </span>
         <span class="stat-value" id="docCount">-</span>
       </div>
       <div class="stat-row">
@@ -299,11 +314,6 @@
           <option value="dark">다크</option>
         </select>
       </div>
-    </div>
-
-    <div class="actions">
-      <button type="button" class="btn primary" id="syncBtn">수동 동기화</button>
-      <button type="button" class="btn" id="clearBtn">캐시 초기화</button>
     </div>
 
     <div class="footer">

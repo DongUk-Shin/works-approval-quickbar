@@ -2,7 +2,6 @@
   'use strict';
 
   const root = window.WorksShareNav;
-  const STORAGE_KEY = root.CONFIG.storageKey;
 
   const versionEl = document.getElementById('version');
   const docCountEl = document.getElementById('docCount');
@@ -10,7 +9,6 @@
   const autoTitleToggle = document.getElementById('autoTitleToggle');
   const themeSelect = document.getElementById('themeSelect');
   const syncBtn = document.getElementById('syncBtn');
-  const clearBtn = document.getElementById('clearBtn');
 
   const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -68,8 +66,7 @@
 
   syncBtn.addEventListener('click', async () => {
     syncBtn.disabled = true;
-    clearBtn.disabled = true;
-    syncBtn.textContent = '동기화 중...';
+    syncBtn.classList.add('is-syncing');
 
     try {
       const docs = await root.Api.syncPendingIds('popup-manual');
@@ -78,14 +75,8 @@
       }
     } finally {
       syncBtn.disabled = false;
-      clearBtn.disabled = false;
-      syncBtn.textContent = '수동 동기화';
+      syncBtn.classList.remove('is-syncing');
     }
-  });
-
-  clearBtn.addEventListener('click', async () => {
-    await chrome.storage.local.remove(STORAGE_KEY);
-    await renderStatus();
   });
 
   renderStatus();
