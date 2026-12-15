@@ -58,6 +58,8 @@
   const DEFAULT_DROPDOWN_WIDTH = 600;
   const DEFAULT_MAX_VISIBLE_DOCS = 10;
   const VALID_MAX_VISIBLE_DOCS = [10, 20, 30, 40, 50];
+  const DEFAULT_THEME = 'system';
+  const VALID_THEMES = ['system', 'light', 'dark'];
 
   async function getDropdownWidth() {
     if (!isExtensionContextValid()) return DEFAULT_DROPDOWN_WIDTH;
@@ -114,6 +116,24 @@
     console.log('[WorksShareNav][Storage] Saved maxVisibleDocs:', num);
   }
 
+  async function getTheme() {
+    if (!isExtensionContextValid()) return DEFAULT_THEME;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const val = result[PREFS_KEY] && result[PREFS_KEY].theme;
+    return VALID_THEMES.includes(val) ? val : DEFAULT_THEME;
+  }
+
+  async function setTheme(theme) {
+    if (!isExtensionContextValid()) return;
+    if (!VALID_THEMES.includes(theme)) return;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
+    await chrome.storage.local.set({
+      [PREFS_KEY]: { ...prev, theme },
+    });
+    console.log('[WorksShareNav][Storage] Saved theme:', theme);
+  }
+
   root.Storage = {
     prefsKey: PREFS_KEY,
     isExtensionContextValid,
@@ -125,5 +145,7 @@
     setAutoTitleEnabled,
     getMaxVisibleDocs,
     setMaxVisibleDocs,
+    getTheme,
+    setTheme,
   };
 })();

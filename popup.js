@@ -9,9 +9,27 @@
   const updatedAtEl = document.getElementById('updatedAt');
   const autoTitleToggle = document.getElementById('autoTitleToggle');
   const maxVisibleSelect = document.getElementById('maxVisibleSelect');
+  const themeSelect = document.getElementById('themeSelect');
   const syncBtn = document.getElementById('syncBtn');
   const clearBtn = document.getElementById('clearBtn');
   const statusMsgEl = document.getElementById('statusMsg');
+
+  const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function resolveTheme(theme) {
+    if (theme === 'dark' || theme === 'light') return theme;
+    return darkMediaQuery.matches ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme) {
+    document.body.dataset.theme = resolveTheme(theme);
+  }
+
+  darkMediaQuery.addEventListener('change', () => {
+    if (themeSelect.value === 'system') {
+      applyTheme('system');
+    }
+  });
 
   function formatTime(timestamp) {
     if (!timestamp) return '없음';
@@ -33,15 +51,18 @@
       versionEl.textContent = `v${manifest.version}`;
     }
 
-    const [data, autoTitle, maxVisibleDocs] = await Promise.all([
+    const [data, autoTitle, maxVisibleDocs, theme] = await Promise.all([
       root.Storage.getPendingData(),
       root.Storage.getAutoTitleEnabled(),
       root.Storage.getMaxVisibleDocs(),
+      root.Storage.getTheme(),
     ]);
     docCountEl.textContent = `${data.docs.length}건`;
     updatedAtEl.textContent = formatTime(data.updatedAt);
     autoTitleToggle.checked = autoTitle;
     maxVisibleSelect.value = String(maxVisibleDocs);
+    themeSelect.value = theme;
+    applyTheme(theme);
   }
 
   autoTitleToggle.addEventListener('change', async () => {
@@ -52,6 +73,12 @@
   maxVisibleSelect.addEventListener('change', async () => {
     const count = Number(maxVisibleSelect.value);
     await root.Storage.setMaxVisibleDocs(count);
+  });
+
+  themeSelect.addEventListener('change', async () => {
+    const theme = themeSelect.value;
+    applyTheme(theme);
+    await root.Storage.setTheme(theme);
   });
 
   syncBtn.addEventListener('click', async () => {

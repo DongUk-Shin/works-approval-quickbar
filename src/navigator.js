@@ -45,6 +45,28 @@
   let dropdownOpen = false;
   let dropdownWidth = 600;
   let maxVisibleDocs = 10;
+  let currentTheme = 'system';
+  const darkMediaQuery =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+
+  function resolveEffectiveTheme(theme) {
+    if (theme === 'dark' || theme === 'light') return theme;
+    return darkMediaQuery && darkMediaQuery.matches ? 'dark' : 'light';
+  }
+
+  if (darkMediaQuery && typeof darkMediaQuery.addEventListener === 'function') {
+    darkMediaQuery.addEventListener('change', () => {
+      if (currentTheme !== 'system') return;
+      lastRenderSignature = '';
+      if (activeMode === 'detail' && activeDocId !== null) {
+        renderForCurrentState(activeDocId, { allowApiSync: false });
+      } else if (activeMode === 'disabled') {
+        renderDisabledState();
+      }
+    });
+  }
   let isResizing = false;
   let lastRenderSignature = '';
   let outsideClickHandler = null;
@@ -410,6 +432,82 @@
         font-weight: 600;
       }
 
+      .nav-wrapper[data-theme="dark"] .nav-card {
+        background: #2b313c;
+        border-color: #465063;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-counter {
+        background: #2b313c;
+        color: #ffffff;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-counter.is-disabled {
+        color: #707d92;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-btn {
+        background: #2b313c;
+        border-left-color: #465063;
+        color: #ffffff;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-btn.arrow-btn {
+        color: #ffffff;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-btn.list-btn.is-open {
+        background: #3c4556;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-btn:hover:not(:disabled) {
+        background: #353d4b;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-btn:active:not(:disabled) {
+        background: #3f4859;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-btn:disabled {
+        color: #657287;
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-dropdown {
+        background: #2b313c;
+        border-color: #465063;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .nav-wrapper[data-theme="dark"] .nav-dropdown:has(.dropdown-resize-handle:hover),
+      .nav-wrapper[data-theme="dark"] .nav-dropdown.is-resizing {
+        border-left-color: #707d92;
+      }
+
+      .nav-wrapper[data-theme="dark"] .dropdown-scroll::-webkit-scrollbar-thumb {
+        background: #556075;
+      }
+
+      .nav-wrapper[data-theme="dark"] .dropdown-scroll::-webkit-scrollbar-thumb:hover {
+        background: #707d92;
+      }
+
+      .nav-wrapper[data-theme="dark"] .dropdown-empty {
+        color: #b0bac9;
+      }
+
+      .nav-wrapper[data-theme="dark"] .dropdown-item {
+        color: #f1f5f9;
+      }
+
+      .nav-wrapper[data-theme="dark"] .dropdown-item:hover {
+        background: #353d4b;
+      }
+
+      .nav-wrapper[data-theme="dark"] .dropdown-item.is-current {
+        background: rgba(92, 200, 255, 0.16);
+        color: #5cc8ff;
+      }
+
       .dropdown-index {
         flex-shrink: 0;
         min-width: 14px;
@@ -484,6 +582,7 @@
 
     const wrapper = document.createElement('div');
     wrapper.className = 'nav-wrapper';
+    wrapper.dataset.theme = resolveEffectiveTheme(currentTheme);
 
     const card = document.createElement('div');
     card.className = 'nav-card';
@@ -733,8 +832,21 @@
         }
 
         const nextMaxVisible = Number(nextPrefs.maxVisibleDocs);
+        let shouldRerender = false;
         if ([10, 20, 30, 40, 50].includes(nextMaxVisible) && nextMaxVisible !== maxVisibleDocs) {
           maxVisibleDocs = nextMaxVisible;
+          shouldRerender = true;
+        }
+
+        const nextTheme = ['system', 'light', 'dark'].includes(nextPrefs.theme)
+          ? nextPrefs.theme
+          : 'system';
+        if (nextTheme !== currentTheme) {
+          currentTheme = nextTheme;
+          shouldRerender = true;
+        }
+
+        if (shouldRerender) {
           lastRenderSignature = '';
           if (activeMode === 'detail' && activeDocId !== null) {
             renderForCurrentState(activeDocId, { allowApiSync: false });
@@ -844,14 +956,16 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      const [data, savedWidth, savedMaxVisible] = await Promise.all([
+      const [data, savedWidth, savedMaxVisible, savedTheme] = await Promise.all([
         root.Storage.getPendingData(),
         root.Storage.getDropdownWidth(),
         root.Storage.getMaxVisibleDocs(),
+        root.Storage.getTheme(),
       ]);
       pendingData = data;
       dropdownWidth = savedWidth;
       maxVisibleDocs = savedMaxVisible;
+      currentTheme = savedTheme;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
         unmount();
@@ -933,14 +1047,16 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      const [data, savedWidth, savedMaxVisible] = await Promise.all([
+      const [data, savedWidth, savedMaxVisible, savedTheme] = await Promise.all([
         root.Storage.getPendingData(),
         root.Storage.getDropdownWidth(),
         root.Storage.getMaxVisibleDocs(),
+        root.Storage.getTheme(),
       ]);
       pendingData = data;
       dropdownWidth = savedWidth;
       maxVisibleDocs = savedMaxVisible;
+      currentTheme = savedTheme;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
         unmount();

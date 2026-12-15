@@ -225,6 +225,58 @@
         height: 12px;
         fill: currentColor;
       }
+
+      body[data-theme="dark"] {
+        background: #2b313c;
+        color: #f1f5f9;
+      }
+
+      body[data-theme="dark"] .header,
+      body[data-theme="dark"] .toggle-row,
+      body[data-theme="dark"] .footer {
+        border-color: #3f4756;
+      }
+
+      body[data-theme="dark"] .title,
+      body[data-theme="dark"] .stat-value {
+        color: #f8fafc;
+      }
+
+      body[data-theme="dark"] .stat-label {
+        color: #b0bac9;
+      }
+
+      body[data-theme="dark"] .slider {
+        background: #556075;
+      }
+
+      body[data-theme="dark"] .select-input,
+      body[data-theme="dark"] .btn {
+        background: #353d4b;
+        border-color: #4b5568;
+        color: #f1f5f9;
+      }
+
+      body[data-theme="dark"] .btn:hover {
+        background: #3f4859;
+      }
+
+      body[data-theme="dark"] .btn:active {
+        background: #495468;
+      }
+
+      body[data-theme="dark"] .btn.primary {
+        border-color: #5cc8ff;
+        color: #5cc8ff;
+      }
+
+      body[data-theme="dark"] .btn.primary:hover {
+        background: rgba(92, 200, 255, 0.14);
+      }
+
+      body[data-theme="dark"] .github-link:hover {
+        color: #e2e8f0;
+      }
     </style>
   </head>
   <body>
@@ -261,6 +313,15 @@
         <option value="30">30개</option>
         <option value="40">40개</option>
         <option value="50">50개</option>
+      </select>
+    </div>
+
+    <div class="select-row">
+      <span class="stat-label">테마</span>
+      <select class="select-input" id="themeSelect">
+        <option value="system">시스템</option>
+        <option value="light">라이트</option>
+        <option value="dark">다크</option>
       </select>
     </div>
 
