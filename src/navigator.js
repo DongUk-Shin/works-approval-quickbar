@@ -396,18 +396,18 @@
         position: absolute;
         top: 0;
         left: 0;
-        width: 8px;
-        height: calc(100% - 16px);
+        width: 12px;
+        height: calc(100% - 20px);
         cursor: ew-resize;
         z-index: 2;
       }
 
       .dropdown-resize-handle-bottom {
         position: absolute;
-        left: 16px;
+        left: 20px;
         right: 0;
         bottom: 0;
-        height: 8px;
+        height: 12px;
         cursor: ns-resize;
         z-index: 2;
       }
@@ -416,8 +416,8 @@
         position: absolute;
         left: 0;
         bottom: 0;
-        width: 16px;
-        height: 16px;
+        width: 20px;
+        height: 20px;
         cursor: nesw-resize;
         z-index: 3;
       }
@@ -688,7 +688,7 @@
 
     const scrollArea = document.createElement('div');
     scrollArea.className = 'dropdown-scroll';
-    const initialMaxHeight = dropdownHeight !== null ? dropdownHeight : 420;
+    const initialMaxHeight = dropdownHeight !== null ? dropdownHeight : 348;
     scrollArea.style.maxHeight = `min(${initialMaxHeight}px, calc(100vh - 82px))`;
     dropdown.appendChild(scrollArea);
 
