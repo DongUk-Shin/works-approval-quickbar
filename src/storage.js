@@ -56,6 +56,8 @@
 
   const PREFS_KEY = 'pendingNavPrefs';
   const DEFAULT_DROPDOWN_WIDTH = 600;
+  const DEFAULT_MAX_VISIBLE_DOCS = 10;
+  const VALID_MAX_VISIBLE_DOCS = [10, 20, 30, 40, 50];
 
   async function getDropdownWidth() {
     if (!isExtensionContextValid()) return DEFAULT_DROPDOWN_WIDTH;
@@ -93,6 +95,25 @@
     console.log('[WorksShareNav][Storage] Saved autoTitle:', Boolean(enabled));
   }
 
+  async function getMaxVisibleDocs() {
+    if (!isExtensionContextValid()) return DEFAULT_MAX_VISIBLE_DOCS;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const val = Number(result[PREFS_KEY] && result[PREFS_KEY].maxVisibleDocs);
+    return VALID_MAX_VISIBLE_DOCS.includes(val) ? val : DEFAULT_MAX_VISIBLE_DOCS;
+  }
+
+  async function setMaxVisibleDocs(count) {
+    if (!isExtensionContextValid()) return;
+    const num = Number(count);
+    if (!VALID_MAX_VISIBLE_DOCS.includes(num)) return;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
+    await chrome.storage.local.set({
+      [PREFS_KEY]: { ...prev, maxVisibleDocs: num },
+    });
+    console.log('[WorksShareNav][Storage] Saved maxVisibleDocs:', num);
+  }
+
   root.Storage = {
     prefsKey: PREFS_KEY,
     isExtensionContextValid,
@@ -102,5 +123,7 @@
     saveDropdownWidth,
     getAutoTitleEnabled,
     setAutoTitleEnabled,
+    getMaxVisibleDocs,
+    setMaxVisibleDocs,
   };
 })();

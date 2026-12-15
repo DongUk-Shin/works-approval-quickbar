@@ -71,9 +71,34 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 0 12px;
+        padding: 10px 0;
         border-top: 1px solid #eceff3;
         font-size: 12px;
+      }
+
+      .select-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 0 12px;
+        font-size: 12px;
+      }
+
+      .select-input {
+        height: 26px;
+        padding: 0 8px;
+        border: 1px solid #d8dde3;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #222222;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .select-input:focus {
+        outline: none;
+        border-color: #118dff;
       }
 
       .switch {
@@ -226,6 +251,17 @@
         <input type="checkbox" id="autoTitleToggle" checked />
         <span class="slider"></span>
       </label>
+    </div>
+
+    <div class="select-row">
+      <span class="stat-label">목록 최대 표시 개수</span>
+      <select class="select-input" id="maxVisibleSelect">
+        <option value="10">10개</option>
+        <option value="20">20개</option>
+        <option value="30">30개</option>
+        <option value="40">40개</option>
+        <option value="50">50개</option>
+      </select>
     </div>
 
     <div class="actions">

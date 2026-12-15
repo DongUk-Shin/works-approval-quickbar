@@ -8,6 +8,7 @@
   const docCountEl = document.getElementById('docCount');
   const updatedAtEl = document.getElementById('updatedAt');
   const autoTitleToggle = document.getElementById('autoTitleToggle');
+  const maxVisibleSelect = document.getElementById('maxVisibleSelect');
   const syncBtn = document.getElementById('syncBtn');
   const clearBtn = document.getElementById('clearBtn');
   const statusMsgEl = document.getElementById('statusMsg');
@@ -32,18 +33,25 @@
       versionEl.textContent = `v${manifest.version}`;
     }
 
-    const [data, autoTitle] = await Promise.all([
+    const [data, autoTitle, maxVisibleDocs] = await Promise.all([
       root.Storage.getPendingData(),
       root.Storage.getAutoTitleEnabled(),
+      root.Storage.getMaxVisibleDocs(),
     ]);
     docCountEl.textContent = `${data.docs.length}건`;
     updatedAtEl.textContent = formatTime(data.updatedAt);
     autoTitleToggle.checked = autoTitle;
+    maxVisibleSelect.value = String(maxVisibleDocs);
   }
 
   autoTitleToggle.addEventListener('change', async () => {
     await root.Storage.setAutoTitleEnabled(autoTitleToggle.checked);
     setStatus(autoTitleToggle.checked ? '탭 제목 자동 변경 켜짐' : '탭 제목 자동 변경 꺼짐');
+  });
+
+  maxVisibleSelect.addEventListener('change', async () => {
+    const count = Number(maxVisibleSelect.value);
+    await root.Storage.setMaxVisibleDocs(count);
   });
 
   syncBtn.addEventListener('click', async () => {

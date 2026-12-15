@@ -44,6 +44,7 @@
   let storageListenerBound = false;
   let dropdownOpen = false;
   let dropdownWidth = 600;
+  let maxVisibleDocs = 10;
   let isResizing = false;
   let lastRenderSignature = '';
   let outsideClickHandler = null;
@@ -317,7 +318,7 @@
         width: 600px;
         min-width: 260px;
         max-width: calc(100vw - 48px);
-        max-height: 350px;
+        max-height: calc(100vh - 80px);
         background: #ffffff;
         border: 1px solid #d8dde3;
         border-radius: 10px;
@@ -558,6 +559,7 @@
 
     const scrollArea = document.createElement('div');
     scrollArea.className = 'dropdown-scroll';
+    scrollArea.style.maxHeight = `min(${maxVisibleDocs * 34 + 8}px, calc(100vh - 82px))`;
     dropdown.appendChild(scrollArea);
 
     resizeHandle.addEventListener('mousedown', (event) => {
@@ -729,6 +731,17 @@
             }
           }
         }
+
+        const nextMaxVisible = Number(nextPrefs.maxVisibleDocs);
+        if ([10, 20, 30, 40, 50].includes(nextMaxVisible) && nextMaxVisible !== maxVisibleDocs) {
+          maxVisibleDocs = nextMaxVisible;
+          lastRenderSignature = '';
+          if (activeMode === 'detail' && activeDocId !== null) {
+            renderForCurrentState(activeDocId, { allowApiSync: false });
+          } else if (activeMode === 'disabled') {
+            renderDisabledState();
+          }
+        }
       }
 
       if (!changes[root.CONFIG.storageKey]) return;
@@ -831,12 +844,14 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      const [data, savedWidth] = await Promise.all([
+      const [data, savedWidth, savedMaxVisible] = await Promise.all([
         root.Storage.getPendingData(),
         root.Storage.getDropdownWidth(),
+        root.Storage.getMaxVisibleDocs(),
       ]);
       pendingData = data;
       dropdownWidth = savedWidth;
+      maxVisibleDocs = savedMaxVisible;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
         unmount();
@@ -918,7 +933,14 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      pendingData = await root.Storage.getPendingData();
+      const [data, savedWidth, savedMaxVisible] = await Promise.all([
+        root.Storage.getPendingData(),
+        root.Storage.getDropdownWidth(),
+        root.Storage.getMaxVisibleDocs(),
+      ]);
+      pendingData = data;
+      dropdownWidth = savedWidth;
+      maxVisibleDocs = savedMaxVisible;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
         unmount();
