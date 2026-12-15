@@ -270,10 +270,6 @@
         background: #ffffff;
       }
 
-      .nav-counter.is-disabled {
-        color: #c5ccd4;
-      }
-
       .nav-btn {
         display: inline-flex;
         align-items: center;
@@ -442,10 +438,6 @@
         color: #ffffff;
       }
 
-      .nav-wrapper[data-theme="dark"] .nav-counter.is-disabled {
-        color: #707d92;
-      }
-
       .nav-wrapper[data-theme="dark"] .nav-btn {
         background: #2b313c;
         border-left-color: #465063;
@@ -591,9 +583,6 @@
 
     const counter = document.createElement('div');
     counter.className = 'nav-counter';
-    if (state.allDisabled) {
-      counter.classList.add('is-disabled');
-    }
     counter.textContent = state.found ? `${state.currentIndex + 1} / ${state.total}` : `- / ${state.total}`;
     counter.title = state.found
       ? `목록 ${state.total}건 중 ${state.currentIndex + 1}번째`
