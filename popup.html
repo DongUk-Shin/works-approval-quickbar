@@ -61,11 +61,19 @@
 
       .stat-label {
         color: #64748b;
+        line-height: 1;
       }
 
       .stat-value {
         font-weight: 600;
         color: #222222;
+        line-height: 1;
+      }
+
+      .stat-sub {
+        font-size: 11px;
+        color: #94a3b8;
+        line-height: 1;
       }
 
       .settings {
@@ -154,8 +162,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 22px;
-        height: 22px;
+        width: 20px;
+        height: 20px;
         padding: 0;
         border: 1px solid #d8dde3;
         border-radius: 5px;
@@ -177,8 +185,9 @@
       }
 
       .icon-btn svg {
-        width: 12px;
-        height: 12px;
+        display: block;
+        width: 11px;
+        height: 11px;
         stroke: currentColor;
         stroke-width: 2;
         stroke-linecap: round;
@@ -280,7 +289,7 @@
     <div class="info">
       <div class="stat-row">
         <span class="stat-value-group">
-          <span class="stat-label">저장된 대기 문서</span>
+          <span class="stat-label">대기 문서</span>
           <button type="button" class="icon-btn" id="syncBtn" title="수동 동기화" aria-label="수동 동기화">
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.65" />
@@ -288,11 +297,10 @@
             </svg>
           </button>
         </span>
-        <span class="stat-value" id="docCount">-</span>
-      </div>
-      <div class="stat-row">
-        <span class="stat-label">마지막 동기화</span>
-        <span class="stat-value" id="updatedAt">-</span>
+        <span class="stat-value-group">
+          <span class="stat-value" id="docCount">-</span>
+          <span class="stat-sub" id="updatedAt"></span>
+        </span>
       </div>
     </div>
 

@@ -5,6 +5,27 @@
 
   const HOST_ID = 'works-share-nav-host';
   const QUICKBAR_NAV_SESSION_KEY = 'worksQuickbarNavDocId';
+  const QUICKBAR_KEEP_OPEN_SESSION_KEY = 'worksQuickbarKeepOpen';
+
+  function markKeepDropdownOpen() {
+    try {
+      sessionStorage.setItem(QUICKBAR_KEEP_OPEN_SESSION_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function consumeKeepDropdownOpen() {
+    try {
+      const keep = sessionStorage.getItem(QUICKBAR_KEEP_OPEN_SESSION_KEY) === '1';
+      if (keep) {
+        sessionStorage.removeItem(QUICKBAR_KEEP_OPEN_SESSION_KEY);
+      }
+      return keep;
+    } catch {
+      return false;
+    }
+  }
 
   function markQuickbarNavigation(targetDocId) {
     try {
@@ -512,8 +533,9 @@
 
       .dropdown-index {
         flex-shrink: 0;
-        min-width: 14px;
+        width: 18px;
         font-size: 12px;
+        line-height: 20px;
         font-variant-numeric: tabular-nums;
         color: #94a3b8;
         text-align: center;
@@ -526,6 +548,7 @@
       .dropdown-title {
         flex: 1;
         min-width: 0;
+        line-height: 20px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -798,6 +821,7 @@
           }
           console.log(`[WorksShareNav][Navigator] Navigate from list -> ${doc.id}`);
           markQuickbarNavigation(doc.id);
+          markKeepDropdownOpen();
           window.location.replace(docUrl);
         });
 
@@ -1144,7 +1168,7 @@
     activeMode = 'detail';
     activeDocId = docId;
     syncedDocId = null;
-    dropdownOpen = false;
+    dropdownOpen = consumeKeepDropdownOpen();
     originalDocumentTitle = null;
     ensureStorageListener();
     startLnbWatchers();

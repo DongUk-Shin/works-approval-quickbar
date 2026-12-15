@@ -48,7 +48,7 @@
       root.Storage.getTheme(),
     ]);
     docCountEl.textContent = `${data.docs.length}건`;
-    updatedAtEl.textContent = formatTime(data.updatedAt);
+    updatedAtEl.textContent = data.updatedAt ? `(${formatTime(data.updatedAt)})` : '';
     autoTitleToggle.checked = autoTitle;
     themeSelect.value = theme;
     applyTheme(theme);
