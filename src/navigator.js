@@ -66,29 +66,8 @@
   let dropdownOpen = false;
   let dropdownWidth = 600;
   let dropdownHeight = null;
-  let currentTheme = 'system';
+  let currentTheme = 'light';
   let detailedListEnabled = false;
-  const darkMediaQuery =
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-color-scheme: dark)')
-      : null;
-
-  function resolveEffectiveTheme(theme) {
-    if (theme === 'dark' || theme === 'light') return theme;
-    return darkMediaQuery && darkMediaQuery.matches ? 'dark' : 'light';
-  }
-
-  if (darkMediaQuery && typeof darkMediaQuery.addEventListener === 'function') {
-    darkMediaQuery.addEventListener('change', () => {
-      if (currentTheme !== 'system') return;
-      lastRenderSignature = '';
-      if (activeMode === 'detail' && activeDocId !== null) {
-        renderForCurrentState(activeDocId, { allowApiSync: false });
-      } else if (activeMode === 'disabled') {
-        renderDisabledState();
-      }
-    });
-  }
   let isResizing = false;
   let lastRenderSignature = '';
   let outsideClickHandler = null;
@@ -721,7 +700,7 @@
 
     const wrapper = document.createElement('div');
     wrapper.className = 'nav-wrapper';
-    wrapper.dataset.theme = resolveEffectiveTheme(currentTheme);
+    wrapper.dataset.theme = currentTheme === 'dark' ? 'dark' : 'light';
 
     const card = document.createElement('div');
     card.className = 'nav-card';
@@ -1070,9 +1049,7 @@
           }
         }
 
-        const nextTheme = ['system', 'light', 'dark'].includes(nextPrefs.theme)
-          ? nextPrefs.theme
-          : 'system';
+        const nextTheme = nextPrefs.theme === 'dark' ? 'dark' : 'light';
         let shouldRerender = false;
         if (nextTheme !== currentTheme) {
           currentTheme = nextTheme;

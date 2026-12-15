@@ -8,25 +8,12 @@
   const updatedAtEl = document.getElementById('updatedAt');
   const autoTitleToggle = document.getElementById('autoTitleToggle');
   const detailedListToggle = document.getElementById('detailedListToggle');
-  const themeSelect = document.getElementById('themeSelect');
+  const darkModeToggle = document.getElementById('darkModeToggle');
   const syncBtn = document.getElementById('syncBtn');
 
-  const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-  function resolveTheme(theme) {
-    if (theme === 'dark' || theme === 'light') return theme;
-    return darkMediaQuery.matches ? 'dark' : 'light';
-  }
-
   function applyTheme(theme) {
-    document.body.dataset.theme = resolveTheme(theme);
+    document.body.dataset.theme = theme === 'dark' ? 'dark' : 'light';
   }
-
-  darkMediaQuery.addEventListener('change', () => {
-    if (themeSelect.value === 'system') {
-      applyTheme('system');
-    }
-  });
 
   function formatTime(timestamp) {
     if (!timestamp) return '없음';
@@ -53,7 +40,7 @@
     updatedAtEl.textContent = data.updatedAt ? `(${formatTime(data.updatedAt)})` : '';
     autoTitleToggle.checked = autoTitle;
     detailedListToggle.checked = detailedList;
-    themeSelect.value = theme;
+    darkModeToggle.checked = theme === 'dark';
     applyTheme(theme);
   }
 
@@ -65,8 +52,8 @@
     await root.Storage.setDetailedListEnabled(detailedListToggle.checked);
   });
 
-  themeSelect.addEventListener('change', async () => {
-    const theme = themeSelect.value;
+  darkModeToggle.addEventListener('change', async () => {
+    const theme = darkModeToggle.checked ? 'dark' : 'light';
     applyTheme(theme);
     await root.Storage.setTheme(theme);
   });

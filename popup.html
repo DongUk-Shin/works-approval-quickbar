@@ -91,24 +91,6 @@
         font-size: 12px;
       }
 
-      .select-input {
-        width: 80px;
-        height: 26px;
-        padding: 0 8px;
-        border: 1px solid #d8dde3;
-        border-radius: 6px;
-        background: #ffffff;
-        color: #222222;
-        font-family: inherit;
-        font-size: 12px;
-        cursor: pointer;
-      }
-
-      .select-input:focus {
-        outline: none;
-        border-color: #118dff;
-      }
-
       .switch {
         position: relative;
         display: inline-block;
@@ -257,14 +239,9 @@
         background: #556075;
       }
 
-      body[data-theme="dark"] .select-input,
       body[data-theme="dark"] .icon-btn {
         background: #353d4b;
         border-color: #4b5568;
-        color: #f1f5f9;
-      }
-
-      body[data-theme="dark"] .icon-btn {
         color: #b0bac9;
       }
 
@@ -322,12 +299,11 @@
       </div>
 
       <div class="setting-row">
-        <span class="stat-label">테마</span>
-        <select class="select-input" id="themeSelect">
-          <option value="system">시스템</option>
-          <option value="light">라이트</option>
-          <option value="dark">다크</option>
-        </select>
+        <span class="stat-label">다크 모드</span>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle" />
+          <span class="slider"></span>
+        </label>
       </div>
     </div>
 

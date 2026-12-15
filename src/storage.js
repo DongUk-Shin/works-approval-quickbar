@@ -56,8 +56,8 @@
 
   const PREFS_KEY = 'pendingNavPrefs';
   const DEFAULT_DROPDOWN_WIDTH = 600;
-  const DEFAULT_THEME = 'system';
-  const VALID_THEMES = ['system', 'light', 'dark'];
+  const DEFAULT_THEME = 'light';
+  const VALID_THEMES = ['light', 'dark'];
 
   async function getDropdownWidth() {
     if (!isExtensionContextValid()) return DEFAULT_DROPDOWN_WIDTH;
