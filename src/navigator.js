@@ -67,6 +67,7 @@
   let dropdownWidth = 600;
   let dropdownHeight = null;
   let currentTheme = 'system';
+  let detailedListEnabled = false;
   const darkMediaQuery =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -464,6 +465,119 @@
         font-weight: 600;
       }
 
+      .dropdown-item.is-detailed {
+        height: auto;
+        padding: 7px 6px 7px 4px;
+        align-items: flex-start;
+      }
+
+      .dropdown-content {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .dropdown-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        line-height: 16px;
+        color: #64748b;
+        font-weight: 400;
+        overflow: hidden;
+      }
+
+      .meta-status {
+        flex-shrink: 0;
+        padding: 0 5px;
+        border-radius: 4px;
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 500;
+      }
+
+      .meta-comments {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        flex-shrink: 0;
+        min-width: 28px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: #64748b;
+      }
+
+      .meta-comments svg {
+        display: block;
+        width: 11px;
+        height: 11px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex-shrink: 0;
+        transform: translateY(-0.5px);
+      }
+
+      .meta-line {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+
+      .meta-approver {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 5px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        line-height: 14px;
+        white-space: nowrap;
+        background: #eaf4ff;
+        border: 1px solid #bfdbfe;
+        color: #222222;
+        font-weight: 500;
+      }
+
+      .meta-approver.is-done {
+        background: #b8bec8;
+        border-color: #b8bec8;
+        color: #ffffff;
+        font-weight: 500;
+      }
+
+      .nav-wrapper[data-theme="dark"] .dropdown-meta {
+        color: #94a3b8;
+      }
+
+      .nav-wrapper[data-theme="dark"] .meta-status {
+        background: #3a4456;
+        color: #cbd5e1;
+      }
+
+      .nav-wrapper[data-theme="dark"] .meta-comments {
+        color: #94a3b8;
+      }
+
+      .nav-wrapper[data-theme="dark"] .meta-approver {
+        background: rgba(92, 200, 255, 0.16);
+        border-color: rgba(92, 200, 255, 0.45);
+        color: #f1f5f9;
+      }
+
+      .nav-wrapper[data-theme="dark"] .meta-approver.is-done {
+        background: #4b5568;
+        border-color: #4b5568;
+        color: #cbd5e1;
+      }
+
       .nav-wrapper[data-theme="dark"] .nav-card {
         background: #2b313c;
         border-color: #465063;
@@ -802,7 +916,49 @@
         titleSpan.textContent = displayTitle;
 
         itemLink.appendChild(idxSpan);
-        itemLink.appendChild(titleSpan);
+        if (detailedListEnabled) {
+          itemLink.classList.add('is-detailed');
+          const contentCol = document.createElement('div');
+          contentCol.className = 'dropdown-content';
+          contentCol.appendChild(titleSpan);
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'dropdown-meta';
+
+          if (doc.status) {
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'meta-status';
+            statusSpan.textContent = doc.status;
+            metaRow.appendChild(statusSpan);
+          }
+
+          const commentSpan = document.createElement('span');
+          commentSpan.className = 'meta-comments';
+          commentSpan.title = `의견 ${doc.commentCount || 0}건`;
+          commentSpan.innerHTML =
+            '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 7.5a5.5 5.5 0 0 1-8.2 4.8L2.5 13.5l1.1-3A5.5 5.5 0 1 1 14 7.5Z"/></svg>';
+          const commentCountText = document.createElement('span');
+          commentCountText.textContent = String(doc.commentCount || 0);
+          commentSpan.appendChild(commentCountText);
+          metaRow.appendChild(commentSpan);
+
+          if (Array.isArray(doc.aprvLine) && doc.aprvLine.length > 0) {
+            const lineSpan = document.createElement('span');
+            lineSpan.className = 'meta-line';
+            doc.aprvLine.forEach((step) => {
+              const nameSpan = document.createElement('span');
+              nameSpan.className = step.stat === 'cmplt' ? 'meta-approver is-done' : 'meta-approver';
+              nameSpan.textContent = step.name;
+              lineSpan.appendChild(nameSpan);
+            });
+            metaRow.appendChild(lineSpan);
+          }
+
+          contentCol.appendChild(metaRow);
+          itemLink.appendChild(contentCol);
+        } else {
+          itemLink.appendChild(titleSpan);
+        }
 
         itemLink.addEventListener('click', (event) => {
           // Ctrl/Cmd/Shift/Alt 클릭이나 보조 버튼 클릭은 브라우저 기본 동작(새 탭 열기 등)에 위임
@@ -917,8 +1073,19 @@
         const nextTheme = ['system', 'light', 'dark'].includes(nextPrefs.theme)
           ? nextPrefs.theme
           : 'system';
+        let shouldRerender = false;
         if (nextTheme !== currentTheme) {
           currentTheme = nextTheme;
+          shouldRerender = true;
+        }
+
+        const nextDetailed = typeof nextPrefs.detailedList === 'boolean' ? nextPrefs.detailedList : false;
+        if (nextDetailed !== detailedListEnabled) {
+          detailedListEnabled = nextDetailed;
+          shouldRerender = true;
+        }
+
+        if (shouldRerender) {
           lastRenderSignature = '';
           if (activeMode === 'detail' && activeDocId !== null) {
             renderForCurrentState(activeDocId, { allowApiSync: false });
@@ -1028,16 +1195,18 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      const [data, savedWidth, savedHeight, savedTheme] = await Promise.all([
+      const [data, savedWidth, savedHeight, savedTheme, savedDetailed] = await Promise.all([
         root.Storage.getPendingData(),
         root.Storage.getDropdownWidth(),
         root.Storage.getDropdownHeight(),
         root.Storage.getTheme(),
+        root.Storage.getDetailedListEnabled(),
       ]);
       pendingData = data;
       dropdownWidth = savedWidth;
       dropdownHeight = savedHeight;
       currentTheme = savedTheme;
+      detailedListEnabled = savedDetailed;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
         unmount();
@@ -1119,16 +1288,18 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      const [data, savedWidth, savedHeight, savedTheme] = await Promise.all([
+      const [data, savedWidth, savedHeight, savedTheme, savedDetailed] = await Promise.all([
         root.Storage.getPendingData(),
         root.Storage.getDropdownWidth(),
         root.Storage.getDropdownHeight(),
         root.Storage.getTheme(),
+        root.Storage.getDetailedListEnabled(),
       ]);
       pendingData = data;
       dropdownWidth = savedWidth;
       dropdownHeight = savedHeight;
       currentTheme = savedTheme;
+      detailedListEnabled = savedDetailed;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
         unmount();

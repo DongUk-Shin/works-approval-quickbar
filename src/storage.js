@@ -130,6 +130,23 @@
     console.log('[WorksShareNav][Storage] Saved autoTitle:', Boolean(enabled));
   }
 
+  async function getDetailedListEnabled() {
+    if (!isExtensionContextValid()) return false;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const val = result[PREFS_KEY] && result[PREFS_KEY].detailedList;
+    return typeof val === 'boolean' ? val : false;
+  }
+
+  async function setDetailedListEnabled(enabled) {
+    if (!isExtensionContextValid()) return;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
+    await chrome.storage.local.set({
+      [PREFS_KEY]: { ...prev, detailedList: Boolean(enabled) },
+    });
+    console.log('[WorksShareNav][Storage] Saved detailedList:', Boolean(enabled));
+  }
+
   async function getTheme() {
     if (!isExtensionContextValid()) return DEFAULT_THEME;
     const result = await chrome.storage.local.get(PREFS_KEY);
@@ -160,6 +177,8 @@
     saveDropdownSize,
     getAutoTitleEnabled,
     setAutoTitleEnabled,
+    getDetailedListEnabled,
+    setDetailedListEnabled,
     getTheme,
     setTheme,
   };

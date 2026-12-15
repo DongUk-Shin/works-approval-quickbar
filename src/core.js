@@ -15,6 +15,16 @@
     return result;
   }
 
+  function normalizeAprvLine(rawLine) {
+    if (!Array.isArray(rawLine)) return [];
+    return rawLine
+      .map((p) => ({
+        name: typeof (p && p.aprvEmpNm) === 'string' ? p.aprvEmpNm.trim() : typeof (p && p.name) === 'string' ? p.name.trim() : '',
+        stat: typeof (p && p.aprvStatCd) === 'string' ? p.aprvStatCd : typeof (p && p.stat) === 'string' ? p.stat : '',
+      }))
+      .filter((p) => p.name && p.name.toUpperCase() !== 'SUPPORT');
+  }
+
   function dedupeDocsInOrder(docs) {
     if (!Array.isArray(docs)) return [];
     const seen = new Set();
@@ -24,9 +34,13 @@
       if (!Number.isSafeInteger(id) || id <= 0) continue;
       if (seen.has(id)) continue;
       seen.add(id);
-      const rawTitle = item && typeof item === 'object' ? item.title : '';
+      const isObj = Boolean(item && typeof item === 'object');
+      const rawTitle = isObj ? item.title : '';
       const title = typeof rawTitle === 'string' ? rawTitle.trim() : '';
-      result.push({ id, title });
+      const status = isObj && typeof item.status === 'string' ? item.status.trim() : '';
+      const commentCount = isObj && Number.isFinite(Number(item.commentCount)) ? Number(item.commentCount) : 0;
+      const aprvLine = isObj ? normalizeAprvLine(item.aprvLine) : [];
+      result.push({ id, title, status, commentCount, aprvLine });
     }
     return result;
   }
@@ -46,6 +60,9 @@
       content.map((item) => ({
         id: item && item.aprvDocId,
         title: item && item.docTitle,
+        status: item && item.docStatNm,
+        commentCount: item && item.shreOpninCnt,
+        aprvLine: item && item.aprvLine,
       }))
     );
     const ids = docs.map((d) => d.id);
@@ -113,7 +130,15 @@
     if (!Array.isArray(a) || !Array.isArray(b)) return false;
     if (a.length !== b.length) return false;
     for (let i = 0; i < a.length; i += 1) {
-      if (a[i].id !== b[i].id || a[i].title !== b[i].title) return false;
+      if (
+        a[i].id !== b[i].id ||
+        a[i].title !== b[i].title ||
+        a[i].status !== b[i].status ||
+        a[i].commentCount !== b[i].commentCount ||
+        JSON.stringify(a[i].aprvLine || []) !== JSON.stringify(b[i].aprvLine || [])
+      ) {
+        return false;
+      }
     }
     return true;
   }

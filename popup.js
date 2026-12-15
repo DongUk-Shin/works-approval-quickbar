@@ -7,6 +7,7 @@
   const docCountEl = document.getElementById('docCount');
   const updatedAtEl = document.getElementById('updatedAt');
   const autoTitleToggle = document.getElementById('autoTitleToggle');
+  const detailedListToggle = document.getElementById('detailedListToggle');
   const themeSelect = document.getElementById('themeSelect');
   const syncBtn = document.getElementById('syncBtn');
 
@@ -42,20 +43,26 @@
       versionEl.textContent = `v${manifest.version}`;
     }
 
-    const [data, autoTitle, theme] = await Promise.all([
+    const [data, autoTitle, detailedList, theme] = await Promise.all([
       root.Storage.getPendingData(),
       root.Storage.getAutoTitleEnabled(),
+      root.Storage.getDetailedListEnabled(),
       root.Storage.getTheme(),
     ]);
     docCountEl.textContent = `${data.docs.length}건`;
     updatedAtEl.textContent = data.updatedAt ? `(${formatTime(data.updatedAt)})` : '';
     autoTitleToggle.checked = autoTitle;
+    detailedListToggle.checked = detailedList;
     themeSelect.value = theme;
     applyTheme(theme);
   }
 
   autoTitleToggle.addEventListener('change', async () => {
     await root.Storage.setAutoTitleEnabled(autoTitleToggle.checked);
+  });
+
+  detailedListToggle.addEventListener('change', async () => {
+    await root.Storage.setDetailedListEnabled(detailedListToggle.checked);
   });
 
   themeSelect.addEventListener('change', async () => {

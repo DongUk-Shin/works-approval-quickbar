@@ -13,7 +13,16 @@ test('extractPendingApiPage: API 응답 JSON에서 aprvDocId 목록과 페이지
   const sample = {
     docList: {
       content: [
-        { aprvDocId: 1001, docTitle: 'A' },
+        {
+          aprvDocId: 1001,
+          docTitle: 'A',
+          docStatNm: '진행',
+          shreOpninCnt: 2,
+          aprvLine: [
+            { aprvEmpNm: '홍길동', aprvStatCd: 'cmplt' },
+            { aprvEmpNm: '김철수', aprvStatCd: 'ing' },
+          ],
+        },
         { aprvDocId: 1002, docTitle: 'B' },
         { aprvDocId: 1001, docTitle: 'Duplicate' },
         { aprvDocId: null },
@@ -25,8 +34,17 @@ test('extractPendingApiPage: API 응답 JSON에서 aprvDocId 목록과 페이지
 
   assert.deepEqual(Core.extractPendingApiPage(sample), {
     docs: [
-      { id: 1001, title: 'A' },
-      { id: 1002, title: 'B' },
+      {
+        id: 1001,
+        title: 'A',
+        status: '진행',
+        commentCount: 2,
+        aprvLine: [
+          { name: '홍길동', stat: 'cmplt' },
+          { name: '김철수', stat: 'ing' },
+        ],
+      },
+      { id: 1002, title: 'B', status: '', commentCount: 0, aprvLine: [] },
     ],
     ids: [1001, 1002],
     totalPages: 3,
