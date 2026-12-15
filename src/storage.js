@@ -56,7 +56,7 @@
 
   const PREFS_KEY = 'pendingNavPrefs';
   const DEFAULT_DROPDOWN_WIDTH = 600;
-  const DEFAULT_MAX_VISIBLE_DOCS = 10;
+  const DEFAULT_MAX_VISIBLE_DOCS = 20;
   const VALID_MAX_VISIBLE_DOCS = [10, 20, 30, 40, 50];
   const DEFAULT_THEME = 'system';
   const VALID_THEMES = ['system', 'light', 'dark'];

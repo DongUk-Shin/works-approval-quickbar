@@ -44,7 +44,7 @@
   let storageListenerBound = false;
   let dropdownOpen = false;
   let dropdownWidth = 600;
-  let maxVisibleDocs = 10;
+  let maxVisibleDocs = 20;
   let currentTheme = 'system';
   const darkMediaQuery =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
