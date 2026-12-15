@@ -667,8 +667,12 @@
 
     const scrollArea = document.createElement('div');
     scrollArea.className = 'dropdown-scroll';
-    const initialMaxHeight = dropdownHeight !== null ? dropdownHeight : 348;
-    scrollArea.style.maxHeight = `min(${initialMaxHeight}px, calc(100vh - 82px))`;
+    if (dropdownHeight === 'auto') {
+      scrollArea.style.maxHeight = 'calc(100vh - 82px)';
+    } else {
+      const initialMaxHeight = dropdownHeight !== null ? dropdownHeight : 348;
+      scrollArea.style.maxHeight = `min(${initialMaxHeight}px, calc(100vh - 82px))`;
+    }
     dropdown.appendChild(scrollArea);
 
     function startResize(event, { resizeX = false, resizeY = false }) {
@@ -709,12 +713,22 @@
         document.removeEventListener('mousemove', onMouseMove, true);
         document.removeEventListener('mouseup', onMouseUp, true);
         dropdown.classList.remove(resizeClass);
+        const savedHeight =
+          resizeY && typeof dropdownHeight === 'number' && dropdownHeight >= contentMaxHeight - 2
+            ? 'auto'
+            : dropdownHeight;
+        if (resizeY) {
+          dropdownHeight = savedHeight;
+          if (savedHeight === 'auto') {
+            scrollArea.style.maxHeight = 'calc(100vh - 82px)';
+          }
+        }
         if (resizeX && resizeY) {
-          root.Storage.saveDropdownSize(dropdownWidth, dropdownHeight);
+          root.Storage.saveDropdownSize(dropdownWidth, savedHeight);
         } else if (resizeX) {
           root.Storage.saveDropdownWidth(dropdownWidth);
         } else if (resizeY) {
-          root.Storage.saveDropdownHeight(dropdownHeight);
+          root.Storage.saveDropdownHeight(savedHeight);
         }
         setTimeout(() => {
           isResizing = false;

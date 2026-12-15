@@ -81,31 +81,35 @@
   async function getDropdownHeight() {
     if (!isExtensionContextValid()) return null;
     const result = await chrome.storage.local.get(PREFS_KEY);
-    const height = Number(result[PREFS_KEY] && result[PREFS_KEY].dropdownHeight);
+    const raw = result[PREFS_KEY] && result[PREFS_KEY].dropdownHeight;
+    if (raw === 'auto') return 'auto';
+    const height = Number(raw);
     return Number.isFinite(height) && height >= 140 ? Math.round(height) : null;
   }
 
   async function saveDropdownHeight(height) {
     if (!isExtensionContextValid()) return;
-    const rounded = Math.round(Number(height));
-    if (!Number.isFinite(rounded) || rounded < 140) return;
+    const value = height === 'auto' ? 'auto' : Math.round(Number(height));
+    if (value !== 'auto' && (!Number.isFinite(value) || value < 140)) return;
     const result = await chrome.storage.local.get(PREFS_KEY);
     const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
     await chrome.storage.local.set({
-      [PREFS_KEY]: { ...prev, dropdownHeight: rounded },
+      [PREFS_KEY]: { ...prev, dropdownHeight: value },
     });
-    console.log('[WorksShareNav][Storage] Saved dropdown height:', rounded);
+    console.log('[WorksShareNav][Storage] Saved dropdown height:', value);
   }
 
   async function saveDropdownSize(width, height) {
     if (!isExtensionContextValid()) return;
     const roundedW = Math.round(Number(width));
-    const roundedH = Math.round(Number(height));
+    const valueH = height === 'auto' ? 'auto' : Math.round(Number(height));
     const result = await chrome.storage.local.get(PREFS_KEY);
     const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
     const next = { ...prev };
     if (Number.isFinite(roundedW) && roundedW >= 260) next.dropdownWidth = roundedW;
-    if (Number.isFinite(roundedH) && roundedH >= 140) next.dropdownHeight = roundedH;
+    if (valueH === 'auto' || (Number.isFinite(valueH) && valueH >= 140)) {
+      next.dropdownHeight = valueH;
+    }
     await chrome.storage.local.set({ [PREFS_KEY]: next });
   }
 
