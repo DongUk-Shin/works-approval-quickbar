@@ -56,8 +56,6 @@
 
   const PREFS_KEY = 'pendingNavPrefs';
   const DEFAULT_DROPDOWN_WIDTH = 600;
-  const DEFAULT_MAX_VISIBLE_DOCS = 20;
-  const VALID_MAX_VISIBLE_DOCS = [10, 20, 30, 40, 50];
   const DEFAULT_THEME = 'system';
   const VALID_THEMES = ['system', 'light', 'dark'];
 
@@ -80,6 +78,37 @@
     console.log('[WorksShareNav][Storage] Saved dropdown width:', rounded);
   }
 
+  async function getDropdownHeight() {
+    if (!isExtensionContextValid()) return null;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const height = Number(result[PREFS_KEY] && result[PREFS_KEY].dropdownHeight);
+    return Number.isFinite(height) && height >= 140 ? Math.round(height) : null;
+  }
+
+  async function saveDropdownHeight(height) {
+    if (!isExtensionContextValid()) return;
+    const rounded = Math.round(Number(height));
+    if (!Number.isFinite(rounded) || rounded < 140) return;
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
+    await chrome.storage.local.set({
+      [PREFS_KEY]: { ...prev, dropdownHeight: rounded },
+    });
+    console.log('[WorksShareNav][Storage] Saved dropdown height:', rounded);
+  }
+
+  async function saveDropdownSize(width, height) {
+    if (!isExtensionContextValid()) return;
+    const roundedW = Math.round(Number(width));
+    const roundedH = Math.round(Number(height));
+    const result = await chrome.storage.local.get(PREFS_KEY);
+    const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
+    const next = { ...prev };
+    if (Number.isFinite(roundedW) && roundedW >= 260) next.dropdownWidth = roundedW;
+    if (Number.isFinite(roundedH) && roundedH >= 140) next.dropdownHeight = roundedH;
+    await chrome.storage.local.set({ [PREFS_KEY]: next });
+  }
+
   async function getAutoTitleEnabled() {
     if (!isExtensionContextValid()) return true;
     const result = await chrome.storage.local.get(PREFS_KEY);
@@ -95,25 +124,6 @@
       [PREFS_KEY]: { ...prev, autoTitle: Boolean(enabled) },
     });
     console.log('[WorksShareNav][Storage] Saved autoTitle:', Boolean(enabled));
-  }
-
-  async function getMaxVisibleDocs() {
-    if (!isExtensionContextValid()) return DEFAULT_MAX_VISIBLE_DOCS;
-    const result = await chrome.storage.local.get(PREFS_KEY);
-    const val = Number(result[PREFS_KEY] && result[PREFS_KEY].maxVisibleDocs);
-    return VALID_MAX_VISIBLE_DOCS.includes(val) ? val : DEFAULT_MAX_VISIBLE_DOCS;
-  }
-
-  async function setMaxVisibleDocs(count) {
-    if (!isExtensionContextValid()) return;
-    const num = Number(count);
-    if (!VALID_MAX_VISIBLE_DOCS.includes(num)) return;
-    const result = await chrome.storage.local.get(PREFS_KEY);
-    const prev = result[PREFS_KEY] && typeof result[PREFS_KEY] === 'object' ? result[PREFS_KEY] : {};
-    await chrome.storage.local.set({
-      [PREFS_KEY]: { ...prev, maxVisibleDocs: num },
-    });
-    console.log('[WorksShareNav][Storage] Saved maxVisibleDocs:', num);
   }
 
   async function getTheme() {
@@ -141,10 +151,11 @@
     savePendingDocs,
     getDropdownWidth,
     saveDropdownWidth,
+    getDropdownHeight,
+    saveDropdownHeight,
+    saveDropdownSize,
     getAutoTitleEnabled,
     setAutoTitleEnabled,
-    getMaxVisibleDocs,
-    setMaxVisibleDocs,
     getTheme,
     setTheme,
   };

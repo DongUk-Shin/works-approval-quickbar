@@ -8,7 +8,6 @@
   const docCountEl = document.getElementById('docCount');
   const updatedAtEl = document.getElementById('updatedAt');
   const autoTitleToggle = document.getElementById('autoTitleToggle');
-  const maxVisibleSelect = document.getElementById('maxVisibleSelect');
   const themeSelect = document.getElementById('themeSelect');
   const syncBtn = document.getElementById('syncBtn');
   const clearBtn = document.getElementById('clearBtn');
@@ -45,27 +44,20 @@
       versionEl.textContent = `v${manifest.version}`;
     }
 
-    const [data, autoTitle, maxVisibleDocs, theme] = await Promise.all([
+    const [data, autoTitle, theme] = await Promise.all([
       root.Storage.getPendingData(),
       root.Storage.getAutoTitleEnabled(),
-      root.Storage.getMaxVisibleDocs(),
       root.Storage.getTheme(),
     ]);
     docCountEl.textContent = `${data.docs.length}건`;
     updatedAtEl.textContent = formatTime(data.updatedAt);
     autoTitleToggle.checked = autoTitle;
-    maxVisibleSelect.value = String(maxVisibleDocs);
     themeSelect.value = theme;
     applyTheme(theme);
   }
 
   autoTitleToggle.addEventListener('change', async () => {
     await root.Storage.setAutoTitleEnabled(autoTitleToggle.checked);
-  });
-
-  maxVisibleSelect.addEventListener('change', async () => {
-    const count = Number(maxVisibleSelect.value);
-    await root.Storage.setMaxVisibleDocs(count);
   });
 
   themeSelect.addEventListener('change', async () => {

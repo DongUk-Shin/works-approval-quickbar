@@ -44,7 +44,7 @@
   let storageListenerBound = false;
   let dropdownOpen = false;
   let dropdownWidth = 600;
-  let maxVisibleDocs = 20;
+  let dropdownHeight = null;
   let currentTheme = 'system';
   const darkMediaQuery =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -352,8 +352,19 @@
       }
 
       .nav-dropdown:has(.dropdown-resize-handle:hover),
-      .nav-dropdown.is-resizing {
+      .nav-dropdown.is-resizing-x {
         border-left-color: #94a3b8;
+      }
+
+      .nav-dropdown:has(.dropdown-resize-handle-bottom:hover),
+      .nav-dropdown.is-resizing-y {
+        border-bottom-color: #94a3b8;
+      }
+
+      .nav-dropdown:has(.dropdown-resize-handle-corner:hover),
+      .nav-dropdown.is-resizing-xy {
+        border-left-color: #94a3b8;
+        border-bottom-color: #94a3b8;
       }
 
       .dropdown-scroll {
@@ -385,10 +396,30 @@
         position: absolute;
         top: 0;
         left: 0;
-        width: 6px;
-        height: 100%;
+        width: 8px;
+        height: calc(100% - 16px);
         cursor: ew-resize;
         z-index: 2;
+      }
+
+      .dropdown-resize-handle-bottom {
+        position: absolute;
+        left: 16px;
+        right: 0;
+        bottom: 0;
+        height: 8px;
+        cursor: ns-resize;
+        z-index: 2;
+      }
+
+      .dropdown-resize-handle-corner {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 16px;
+        height: 16px;
+        cursor: nesw-resize;
+        z-index: 3;
       }
 
       .dropdown-empty {
@@ -645,33 +676,67 @@
     resizeHandle.title = '드래그하여 너비 조절';
     dropdown.appendChild(resizeHandle);
 
+    const resizeHandleBottom = document.createElement('div');
+    resizeHandleBottom.className = 'dropdown-resize-handle-bottom';
+    resizeHandleBottom.title = '드래그하여 높이 조절';
+    dropdown.appendChild(resizeHandleBottom);
+
+    const resizeHandleCorner = document.createElement('div');
+    resizeHandleCorner.className = 'dropdown-resize-handle-corner';
+    resizeHandleCorner.title = '드래그하여 크기 조절';
+    dropdown.appendChild(resizeHandleCorner);
+
     const scrollArea = document.createElement('div');
     scrollArea.className = 'dropdown-scroll';
-    scrollArea.style.maxHeight = `min(${maxVisibleDocs * 34 + 8}px, calc(100vh - 82px))`;
+    const initialMaxHeight = dropdownHeight !== null ? dropdownHeight : 420;
+    scrollArea.style.maxHeight = `min(${initialMaxHeight}px, calc(100vh - 82px))`;
     dropdown.appendChild(scrollArea);
 
-    resizeHandle.addEventListener('mousedown', (event) => {
+    function startResize(event, { resizeX = false, resizeY = false }) {
       event.preventDefault();
       event.stopPropagation();
       isResizing = true;
-      dropdown.classList.add('is-resizing');
+      const resizeClass =
+        resizeX && resizeY ? 'is-resizing-xy' : resizeX ? 'is-resizing-x' : 'is-resizing-y';
+      dropdown.classList.add(resizeClass);
 
       const startX = event.clientX;
-      const startWidth = dropdown.getBoundingClientRect().width;
+      const startY = event.clientY;
+      const rect = dropdown.getBoundingClientRect();
+      const startWidth = rect.width;
+      const startHeight = scrollArea.getBoundingClientRect().height;
       const maxWidth = Math.max(260, Math.min(1000, window.innerWidth - 48));
+      const contentMaxHeight = scrollArea.scrollHeight;
+      const viewportMaxHeight = Math.max(140, window.innerHeight - rect.top - 24);
+      const maxHeight = Math.min(contentMaxHeight, viewportMaxHeight);
+      const minHeight = Math.min(140, maxHeight);
 
       const onMouseMove = (moveEvent) => {
-        const delta = startX - moveEvent.clientX;
-        const nextWidth = Math.min(maxWidth, Math.max(260, Math.round(startWidth + delta)));
-        dropdownWidth = nextWidth;
-        dropdown.style.width = `${nextWidth}px`;
+        if (resizeX) {
+          const deltaX = startX - moveEvent.clientX;
+          const nextWidth = Math.min(maxWidth, Math.max(260, Math.round(startWidth + deltaX)));
+          dropdownWidth = nextWidth;
+          dropdown.style.width = `${nextWidth}px`;
+        }
+        if (resizeY) {
+          const deltaY = moveEvent.clientY - startY;
+          const nextHeight = Math.min(maxHeight, Math.max(minHeight, Math.round(startHeight + deltaY)));
+          dropdownHeight = nextHeight;
+          scrollArea.style.maxHeight = `${nextHeight}px`;
+        }
       };
 
       const onMouseUp = () => {
         document.removeEventListener('mousemove', onMouseMove, true);
         document.removeEventListener('mouseup', onMouseUp, true);
-        dropdown.classList.remove('is-resizing');
-        root.Storage.saveDropdownWidth(dropdownWidth);
+        dropdown.classList.remove(resizeClass);
+        if (resizeX && resizeY) {
+          root.Storage.saveDropdownSize(dropdownWidth, dropdownHeight);
+        } else if (resizeX) {
+          root.Storage.saveDropdownWidth(dropdownWidth);
+        } else if (resizeY) {
+          root.Storage.saveDropdownHeight(dropdownHeight);
+        }
         setTimeout(() => {
           isResizing = false;
         }, 0);
@@ -679,6 +744,18 @@
 
       document.addEventListener('mousemove', onMouseMove, true);
       document.addEventListener('mouseup', onMouseUp, true);
+    }
+
+    resizeHandle.addEventListener('mousedown', (event) => {
+      startResize(event, { resizeX: true });
+    });
+
+    resizeHandleBottom.addEventListener('mousedown', (event) => {
+      startResize(event, { resizeY: true });
+    });
+
+    resizeHandleCorner.addEventListener('mousedown', (event) => {
+      startResize(event, { resizeX: true, resizeY: true });
     });
 
     if (state.docs.length === 0) {
@@ -820,22 +897,11 @@
           }
         }
 
-        const nextMaxVisible = Number(nextPrefs.maxVisibleDocs);
-        let shouldRerender = false;
-        if ([10, 20, 30, 40, 50].includes(nextMaxVisible) && nextMaxVisible !== maxVisibleDocs) {
-          maxVisibleDocs = nextMaxVisible;
-          shouldRerender = true;
-        }
-
         const nextTheme = ['system', 'light', 'dark'].includes(nextPrefs.theme)
           ? nextPrefs.theme
           : 'system';
         if (nextTheme !== currentTheme) {
           currentTheme = nextTheme;
-          shouldRerender = true;
-        }
-
-        if (shouldRerender) {
           lastRenderSignature = '';
           if (activeMode === 'detail' && activeDocId !== null) {
             renderForCurrentState(activeDocId, { allowApiSync: false });
@@ -945,15 +1011,15 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      const [data, savedWidth, savedMaxVisible, savedTheme] = await Promise.all([
+      const [data, savedWidth, savedHeight, savedTheme] = await Promise.all([
         root.Storage.getPendingData(),
         root.Storage.getDropdownWidth(),
-        root.Storage.getMaxVisibleDocs(),
+        root.Storage.getDropdownHeight(),
         root.Storage.getTheme(),
       ]);
       pendingData = data;
       dropdownWidth = savedWidth;
-      maxVisibleDocs = savedMaxVisible;
+      dropdownHeight = savedHeight;
       currentTheme = savedTheme;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
@@ -1036,15 +1102,15 @@
 
     let pendingData = { docs: [], ids: [], updatedAt: 0 };
     try {
-      const [data, savedWidth, savedMaxVisible, savedTheme] = await Promise.all([
+      const [data, savedWidth, savedHeight, savedTheme] = await Promise.all([
         root.Storage.getPendingData(),
         root.Storage.getDropdownWidth(),
-        root.Storage.getMaxVisibleDocs(),
+        root.Storage.getDropdownHeight(),
         root.Storage.getTheme(),
       ]);
       pendingData = data;
       dropdownWidth = savedWidth;
-      maxVisibleDocs = savedMaxVisible;
+      dropdownHeight = savedHeight;
       currentTheme = savedTheme;
     } catch (err) {
       if (String(err && err.message).includes('Extension context invalidated')) {
